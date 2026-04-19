@@ -1,17 +1,33 @@
-//
-//  TrackerShmeckerIosApp.swift
-//  TrackerShmeckerIos
-//
-//  Created by Yaroslav Volynskyi on 4/18/26.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct TrackerShmeckerIosApp: App {
+    let modelContainer: ModelContainer
+
+    init() {
+        do {
+            modelContainer = try ModelContainer(for: DayEntryEntity.self)
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppNavigation()
+                .onAppear {
+                    seedIfNeeded()
+                }
+        }
+        .modelContainer(modelContainer)
+    }
+
+    @MainActor
+    private func seedIfNeeded() {
+        let context = modelContainer.mainContext
+        if SampleData.needsSeeding(context: context) {
+            SampleData.seed(context: context)
         }
     }
 }
